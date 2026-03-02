@@ -1,0 +1,240 @@
+﻿services:
+
+  duckdns:
+    image: ghcr.io/linuxserver/duckdns
+    container_name: duckdns
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    environment:
+      TZ: ${TZ_ENV}
+      PUID: ${DUCKDNS_PUID_ENV}
+      PGID: ${DUCKDNS_PGID_ENV}
+      SUBDOMAINS: ${DUCKDNS_SUBDOMAINS_ENV}
+      TOKEN: ${DUCKDNS_TOKEN_ENV}
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - foundryvtt-net
+
+  swag:
+    image: ghcr.io/linuxserver/swag
+    cap_add:
+      - NET_ADMIN
+    container_name: swag
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      TZ: ${TZ_ENV}
+      PUID: ${SWAG_PUID_ENV}
+      PGID: ${SWAG_PGID_ENV}
+      URL: ${SERVER_HOSTNAME_ENV}
+      VALIDATION: ${SWAG_VALIDATION_ENV}
+      DUCKDNSTOKEN: ${SWAG_DUCKDNS_TOKEN_ENV}
+      EMAIL: ${SWAG_EMAIL_ENV}
+    ports:
+      - ${SWAG_HTTP_PORT_ENV}:80
+      - ${SWAG_HTTPS_PORT_ENV}:443
+    volumes:
+      - type: bind
+        source: ./etc/swag/config
+        target: /config
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - foundryvtt-net
+
+  foundry01:
+    image: felddy/foundryvtt:${FOUNDRY01_IMAGE_TAG_ENV}
+    container_name: foundry01
+    restart: unless-stopped
+    mem_limit: 4g
+    cpus: 2.0
+    environment:
+      TZ: ${TZ_ENV}
+      #- FOUNDRY_PASSWORD=
+      #- FOUNDRY_USERNAME=
+      FOUNDRY_ADMIN_KEY: ${FOUNDRY01_ADMIN_KEY_ENV}
+      CONTAINER_CACHE: /container_cache
+      # - CONTAINER_CACHE_SIZE=
+      # - CONTAINER_PATCHES=/data/container_patches
+      # - CONTAINER_PATCH_URLS=
+      #   https://raw.githubusercontent.com/felddy/...
+      #   https://raw.githubusercontent.com/felddy/...
+      CONTAINER_PRESERVE_CONFIG: true
+      # - CONTAINER_URL_FETCH_RETRY=0
+      CONTAINER_VERBOSE: true
+      # - FOUNDRY_AWS_CONFIG=
+      # - |
+      #   FOUNDRY_DEMO_CONFIG={
+      #   "worldName": "demo-world",
+      #   "sourceZip": "/data/demo-world.zip",
+      #   "resetSeconds": 3600
+      #   }
+      FOUNDRY_COMPRESS_WEBSOCKET: true
+      # - FOUNDRY_GID=foundry
+      FOUNDRY_HOSTNAME: ${SERVER_HOSTNAME_ENV}
+      # - FOUNDRY_HOT_RELOAD=false
+      # - FOUNDRY_IP_DISCOVERY=
+      FOUNDRY_LANGUAGE: en.core
+      #- FOUNDRY_LOCAL_HOSTNAME=
+      FOUNDRY_LICENSE_KEY: ${FOUNDRY01_LICENSE_KEY_ENV}
+      FOUNDRY_MINIFY_STATIC_FILES: true
+      # - FOUNDRY_PASSWORD_SALT=
+      # - FOUNDRY_PROTOCOL=
+      FOUNDRY_PROXY_PORT: 443
+      FOUNDRY_PROXY_SSL: true
+      # - FOUNDRY_RELEASE_URL=
+      FOUNDRY_ROUTE_PREFIX: foundry01
+      # - FOUNDRY_SSL_CERT=
+      # - FOUNDRY_SSL_KEY=
+      # - FOUNDRY_TELEMETRY=
+      # - FOUNDRY_UID=foundry
+      FOUNDRY_UPNP: true
+      # - FOUNDRY_UPNP_LEASE_DURATION=
+      # - FOUNDRY_VERSION=${FOUNDRY01_IMAGE_TAG_ENV}
+      # - FOUNDRY_WORLD=
+    ports:
+      - target: ${FOUNDRY01_TARGET_PORT_ENV}
+        published: ${FOUNDRY01_PUBLISHED_PORT_ENV}
+        protocol: tcp
+        mode: host
+    volumes:
+      - type: bind
+        source: ./etc/foundry01/data
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./etc/foundry01/container_cache
+        target: /container_cache
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - foundryvtt-net
+
+  foundry01db:
+    build:
+      context: ./foundry01db
+      args:
+        POSTGRES_TAG: ${FOUNDRY01DB_POSTGRES_TAG_ENV}
+    container_name: foundry01db
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1.0
+    environment:
+      TZ: ${TZ_ENV}
+      POSTGRES_PASSWORD: ${FOUNDRY01DB_ROOT_PASSWORD_ENV}
+      POSTGRES_USER: ${FOUNDRY01DB_ROOT_USERNAME_ENV}
+      POSTGRES_REST_API_RELAY_DB_NAME: ${FOUNDRY01DB_POSTGRES_REST_API_RELAY_DB_NAME_ENV}
+      POSTGRES_REST_API_RELAY_DB_USER: ${FOUNDRY01DB_POSTGRES_REST_API_RELAY_DB_USER_ENV}
+      POSTGRES_REST_API_RELAY_DB_PASS: ${FOUNDRY01DB_POSTGRES_REST_API_RELAY_DB_PASS_ENV}
+      POSTGRES_SPIRIT_DB_NAME: ${FOUNDRY01DB_POSTGRES_SPIRIT_DB_NAME_ENV}
+      POSTGRES_SPIRIT_DB_USER: ${FOUNDRY01DB_POSTGRES_SPIRIT_DB_USER_ENV}
+      POSTGRES_SPIRIT_DB_PASS: ${FOUNDRY01DB_POSTGRES_SPIRIT_DB_PASS_ENV}
+    command: "bash -c /opt/scripts/custom_postgres_init.sh"
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - type: bind
+        source: ./etc/foundry01db/data
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./etc/foundry01db/log
+        target: /var/log/postgresql
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - foundryvtt-net
+
+  foundryrestapirelay:
+    depends_on:
+      foundry01db:
+        condition: service_healthy
+    image: threehats/foundryvtt-rest-api-relay:latest
+    container_name: foundryrestapirelay
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: 0.5
+    environment:
+      TZ: ${TZ_ENV}
+      NODE_ENV: development
+      PORT: 3010
+      DB_TYPE: postgres
+      DATABASE_URL: postgresql://${FOUNDRY01DB_POSTGRES_REST_API_RELAY_DB_USER_ENV}:${FOUNDRY01DB_POSTGRES_REST_API_RELAY_DB_PASS_ENV}@foundry01db:5432/${FOUNDRY01DB_POSTGRES_REST_API_RELAY_DB_NAME_ENV}
+      # Optional: Configure connection handling (defaults shown)
+      WEBSOCKET_PING_INTERVAL_MS: 20000  # (20 seconds)
+      CLIENT_CLEANUP_INTERVAL_MS: 15000  # (15 seconds)
+    ports:
+      - "3010:3010"
+    volumes:
+      - type: bind
+        source: ./etc/foundryrestapirelay
+        target: /app/data
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - foundryvtt-net
+
+  foundrybackup:
+    depends_on:
+      foundry01db:
+        condition: service_healthy
+    build:
+      context: ./foundrybackup
+    container_name: foundrybackup
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.25
+    environment:
+      TZ: ${TZ_ENV}
+      BACKUP_SOURCE_ROOT: /opt/foundry
+      BACKUP_TARGET_ROOT: /opt/backup
+      MAX_BACKUPS: ${FOUNDRYBACKUP_MAX_BACKUPS_ENV:-84}
+      BACKUP_CRON_SCHEDULE: ${FOUNDRYBACKUP_CRON_SCHEDULE_ENV:-0 */12 * * *}
+      POSTGRES_DUMP_ENABLED: ${FOUNDRYBACKUP_POSTGRES_DUMP_ENABLED_ENV:-true}
+      POSTGRES_DUMP_REQUIRED: ${FOUNDRYBACKUP_POSTGRES_DUMP_REQUIRED_ENV:-true}
+      POSTGRES_DUMP_USER: ${FOUNDRYBACKUP_POSTGRES_DUMP_USER_ENV:-postgres}
+      POSTGRES_DUMP_PASSWORD: ${FOUNDRYBACKUP_POSTGRES_DUMP_PASSWORD_ENV:-}
+      POSTGRES_DUMP_PORT: ${FOUNDRYBACKUP_POSTGRES_DUMP_PORT_ENV:-5432}
+      POSTGRES_DUMP_HOST_SUFFIX: ${FOUNDRYBACKUP_POSTGRES_DUMP_HOST_SUFFIX_ENV:-db}
+    volumes:
+      # Mount the etc root read-only; backup.sh only processes foundryNN/data/... paths
+      - type: bind
+        source: ./etc
+        target: /opt/foundry
+        read_only: true
+        bind:
+          create_host_path: false
+      # Write compressed backups under ./backups/foundrybackup on the host
+      - type: bind
+        source: ./backups/foundrybackup
+        target: /opt/backup
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - foundryvtt-net
+
+networks:
+  foundryvtt-net:
+    name: foundryvtt-net
+    driver: bridge
+

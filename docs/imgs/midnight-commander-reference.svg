@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Midnight Commander Reference</title>
+  <desc id="desc">Illustrative reference showing Midnight Commander two-panel interface for file navigation.</desc>
+  <defs>
+    <style>
+      .bg { fill: #06172b; }
+      .frame { fill: #0b2239; stroke: #1e3a5f; stroke-width: 3; rx: 10; }
+      .header { fill: #1d4ed8; }
+      .panel { fill: #0f2d4a; stroke: #2a4c70; stroke-width: 2; }
+      .title { fill: #ffffff; font: 700 24px monospace; }
+      .path { fill: #bfdbfe; font: 600 15px monospace; }
+      .file { fill: #dbeafe; font: 500 15px monospace; }
+      .folder { fill: #86efac; font: 600 15px monospace; }
+      .status { fill: #1e293b; }
+      .statusText { fill: #f8fafc; font: 600 15px monospace; }
+      .hint { fill: #cbd5e1; font: 600 16px sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="760"/>
+
+  <rect class="frame" x="36" y="42" width="1128" height="670"/>
+  <rect class="header" x="38" y="44" width="1124" height="52"/>
+  <text class="title" x="54" y="77">Midnight Commander 4.x - /opt/foundry</text>
+
+  <rect class="panel" x="56" y="118" width="536" height="520"/>
+  <rect class="panel" x="608" y="118" width="536" height="520"/>
+
+  <text class="path" x="72" y="146">Left: /opt/foundry/foundry01</text>
+  <text class="path" x="624" y="146">Right: /opt/foundry/foundry01/data</text>
+
+  <text class="folder" x="72" y="182">../</text>
+  <text class="folder" x="72" y="208">data/</text>
+  <text class="folder" x="72" y="234">container_cache/</text>
+  <text class="file" x="72" y="260">README.md</text>
+  <text class="file" x="72" y="286">docker-compose.yml</text>
+  <text class="file" x="72" y="312">.env</text>
+
+  <text class="folder" x="624" y="182">../</text>
+  <text class="folder" x="624" y="208">Data/</text>
+  <text class="folder" x="624" y="234">Config/</text>
+  <text class="folder" x="624" y="260">Logs/</text>
+  <text class="file" x="624" y="286">options.json</text>
+
+  <rect class="status" x="56" y="652" width="1088" height="40"/>
+  <text class="statusText" x="70" y="678">F5 Copy   F6 Move   F7 Mkdir   F8 Delete   F10 Quit</text>
+
+  <text class="hint" x="40" y="734">Reference diagram only. Actual colors/layout may vary by terminal theme.</text>
+</svg>

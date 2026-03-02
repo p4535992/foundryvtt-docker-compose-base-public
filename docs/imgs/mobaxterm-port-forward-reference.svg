@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">MobaXterm Port Forward Reference</title>
+  <desc id="desc">Illustrative reference showing SSH session and local port forwarding in MobaXterm.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #111827; stroke: #334155; stroke-width: 2; rx: 10; }
+      .title { fill: #e5e7eb; font: 700 28px sans-serif; }
+      .subtitle { fill: #cbd5e1; font: 600 18px sans-serif; }
+      .label { fill: #e2e8f0; font: 500 16px monospace; }
+      .value { fill: #93c5fd; font: 600 16px monospace; }
+      .good { fill: #22c55e; font: 700 16px monospace; }
+      .line { stroke: #475569; stroke-width: 2; }
+      .box { fill: #1f2937; stroke: #475569; stroke-width: 1.5; rx: 6; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="760"/>
+  <text class="title" x="40" y="52">MobaXterm Reference (Illustrative)</text>
+  <text class="subtitle" x="40" y="82">SSH session + local port forwarding example</text>
+
+  <rect class="panel" x="36" y="112" width="540" height="610"/>
+  <text class="subtitle" x="58" y="152">Session Settings</text>
+  <line class="line" x1="56" y1="164" x2="554" y2="164"/>
+
+  <text class="label" x="60" y="206">Remote host:</text>
+  <rect class="box" x="220" y="184" width="320" height="34"/>
+  <text class="value" x="232" y="206">your-vps-ip-or-hostname</text>
+
+  <text class="label" x="60" y="256">Specify username:</text>
+  <rect class="box" x="220" y="234" width="320" height="34"/>
+  <text class="value" x="232" y="256">root or your-admin-user</text>
+
+  <text class="label" x="60" y="306">Use private key:</text>
+  <rect class="box" x="220" y="284" width="320" height="34"/>
+  <text class="value" x="232" y="306">id_rsa / id_ed25519</text>
+
+  <text class="label" x="60" y="366">Port:</text>
+  <rect class="box" x="220" y="344" width="120" height="34"/>
+  <text class="value" x="232" y="366">22</text>
+
+  <text class="good" x="60" y="422">Save session profile for reuse</text>
+
+  <rect class="panel" x="620" y="112" width="544" height="610"/>
+  <text class="subtitle" x="642" y="152">Tunneling (Port Forwarding)</text>
+  <line class="line" x1="640" y1="164" x2="1142" y2="164"/>
+
+  <text class="label" x="644" y="206">Type:</text>
+  <rect class="box" x="760" y="184" width="360" height="34"/>
+  <text class="value" x="772" y="206">Local port forwarding</text>
+
+  <text class="label" x="644" y="256">Forwarded port:</text>
+  <rect class="box" x="760" y="234" width="360" height="34"/>
+  <text class="value" x="772" y="256">30004</text>
+
+  <text class="label" x="644" y="306">Remote server:</text>
+  <rect class="box" x="760" y="284" width="360" height="34"/>
+  <text class="value" x="772" y="306">127.0.0.1</text>
+
+  <text class="label" x="644" y="356">Remote port:</text>
+  <rect class="box" x="760" y="334" width="360" height="34"/>
+  <text class="value" x="772" y="356">30004</text>
+
+  <text class="good" x="644" y="420">Start tunnel and keep session connected</text>
+  <text class="label" x="644" y="464">Then open local browser:</text>
+  <rect class="box" x="644" y="484" width="476" height="40"/>
+  <text class="value" x="658" y="510">http://localhost:30004</text>
+
+  <text class="subtitle" x="40" y="742">Note: this is a reference diagram, not an exact screenshot.</text>
+</svg>

@@ -1,0 +1,4 @@
+docs/scripts/abdchangepermissionsalf23.sh
+.env
+backups/**/*.tar.gz
+/etc/foundry01/container_cache/FoundryVTT-Linux-13.351.zip
