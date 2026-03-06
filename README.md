@@ -235,7 +235,50 @@ Admin user during reset:
 ADMIN_EMAIL=your@email.com ADMIN_PASSWORD=your-secure-password docker-compose -f foundry01restapirelay/docker-compose.postgres.yml exec relay pnpm run db:reset
 ```
 
+# LICENSES DETAILS
+
+## Documentation Policy
+- Keep this README and top-level documentation in English.
+- Update this section when services/images/build contexts in `docker-compose.yml` change.
+- Keep links to upstream license files current when updating embedded third-party folders.
+
 ## Project License Files
-- `felddy/foundryvtt-docker`: MIT
-- `ThreeHats/foundryvtt-rest-api-relay`: MIT
+This section tracks licenses for:
+- this repository,
+- bundled third-party source folders included in this repo,
+- runtime services referenced by the root `docker-compose.yml`,
+- base images used by local Docker build contexts.
+
+Baseline last reviewed: **March 6, 2026**.
+
+### Local Repository and Bundled Source Folders
+
+| Component | Path | Project URL | License (full name) | License URL / Evidence |
+|---|---|---|---|---|
+| Foundry VTT Docker Compose Base (this repository) | `.` | https://github.com/p4535992/foundryvtt-docker-compose-base-public | MIT License | [LICENSE](LICENSE) |
+| Embedded `felddy/foundryvtt-docker` source snapshot | `foundry01/` | https://github.com/felddy/foundryvtt-docker | MIT License | [foundry01/LICENSE](foundry01/LICENSE) |
+| Embedded `ThreeHats/foundryvtt-rest-api-relay` source snapshot | `foundry01restapirelay/` | https://github.com/ThreeHats/foundryvtt-rest-api-relay | MIT License | [foundry01restapirelay/LICENSE](foundry01restapirelay/LICENSE) |
+
+### Runtime Services in Root `docker-compose.yml`
+
+| Service | Image / Build Reference | Project URL | License (full name) | License URL |
+|---|---|---|---|---|
+| `duckdns` | `ghcr.io/linuxserver/duckdns` | https://github.com/linuxserver/docker-duckdns | GNU General Public License v3.0 | https://github.com/linuxserver/docker-duckdns/blob/master/LICENSE |
+| `swag` | `ghcr.io/linuxserver/swag` | https://github.com/linuxserver/docker-swag | GNU General Public License v3.0 | https://github.com/linuxserver/docker-swag/blob/master/LICENSE |
+| `foundry01` | `felddy/foundryvtt` | https://github.com/felddy/foundryvtt-docker | MIT License | https://github.com/felddy/foundryvtt-docker/blob/main/LICENSE |
+| `foundry01db` | local build (`foundry01db/Dockerfile`) from `postgres:${FOUNDRY01DB_POSTGRES_TAG_ENV}` | https://www.postgresql.org/ | PostgreSQL License | https://www.postgresql.org/about/licence/ |
+| `foundry01spirit` | local build (`foundry01spirit/Dockerfile`) from `${FOUNDRY01SPIRIT_BASE_IMAGE_ENV}` (default `eclipse-temurin:21-jre`) | https://github.com/adoptium/containers | GNU General Public License v2 with Classpath Exception (OpenJDK binaries) | https://openjdk.org/legal/gplv2+ce.html |
+| `foundryrestapirelay` | `threehats/foundryvtt-rest-api-relay:latest` | https://github.com/ThreeHats/foundryvtt-rest-api-relay | MIT License | https://github.com/ThreeHats/foundryvtt-rest-api-relay/blob/main/LICENSE |
+| `foundrybackup` | local build (`foundrybackup/Dockerfile`) from `alpine:latest` | https://www.alpinelinux.org/ | Multiple open-source licenses (distribution-level) | https://www.alpinelinux.org/licenses/ |
+
+### External Proprietary Platform Notice
+
+| Component | Project URL | License (full name) | License URL |
+|---|---|---|---|
+| Foundry Virtual Tabletop software (used by `foundry01`) | https://foundryvtt.com/ | Foundry Virtual Tabletop End User License Agreement | https://foundryvtt.com/article/license |
+
+### Notes
+- Local scripts and configuration files in this repository are covered by the root MIT license unless a file states otherwise.
+- Docker images include many OS/application packages; those transitive package licenses are not fully enumerated here and may be mixed.
+- `foundry01spirit` is a Docker build context for a Quarkus artifact; the application artifact itself may have additional dependency licenses that should be tracked in its source repository.
 
