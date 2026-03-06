@@ -61,6 +61,8 @@ FOUNDRY_UID="$(resolve_numeric_id "${FOUNDRY_UID_ENV:-$CURRENT_UID}" "$CURRENT_U
 FOUNDRY_GID="$(resolve_numeric_id "${FOUNDRY_GID_ENV:-$CURRENT_GID}" "$CURRENT_GID")"
 RELAY_UID="$(resolve_numeric_id "${FOUNDRYRESTAPIRELAY_UID_ENV:-$CURRENT_UID}" "$CURRENT_UID")"
 RELAY_GID="$(resolve_numeric_id "${FOUNDRYRESTAPIRELAY_GID_ENV:-$CURRENT_GID}" "$CURRENT_GID")"
+SPIRIT_UID="$(resolve_numeric_id "${FOUNDRY01SPIRIT_UID_ENV:-$CURRENT_UID}" "$CURRENT_UID")"
+SPIRIT_GID="$(resolve_numeric_id "${FOUNDRY01SPIRIT_GID_ENV:-$CURRENT_GID}" "$CURRENT_GID")"
 BACKUP_UID="$(resolve_numeric_id "${FOUNDRYBACKUP_UID_ENV:-$CURRENT_UID}" "$CURRENT_UID")"
 BACKUP_GID="$(resolve_numeric_id "${FOUNDRYBACKUP_GID_ENV:-$CURRENT_GID}" "$CURRENT_GID")"
 
@@ -145,6 +147,12 @@ echo "==> Foundry REST API Relay"
 create_and_secure_dir "./etc/foundryrestapirelay" "${RELAY_UID}:${RELAY_GID}" 775
 
 ###############################################################################
+# FOUNDRY SPIRIT
+###############################################################################
+echo "==> Foundry Spirit"
+create_and_secure_dir "./etc/foundry01spirit/log" "${SPIRIT_UID}:${SPIRIT_GID}" 775
+
+###############################################################################
 # BACKUP
 ###############################################################################
 echo "==> Foundry backup"
@@ -166,4 +174,5 @@ echo "  SWAG=${SWAG_UID}:${SWAG_GID}"
 echo "  FOUNDRY=${FOUNDRY_UID}:${FOUNDRY_GID}"
 echo "  POSTGRES=${POSTGRES_UID}:${POSTGRES_GID}"
 echo "  RELAY=${RELAY_UID}:${RELAY_GID}"
+echo "  SPIRIT=${SPIRIT_UID}:${SPIRIT_GID}"
 echo "  BACKUP=${BACKUP_UID}:${BACKUP_GID}"

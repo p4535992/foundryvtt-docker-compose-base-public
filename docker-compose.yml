@@ -161,6 +161,47 @@
     networks:
       - foundryvtt-net
 
+  foundry01spirit:
+    depends_on:
+      foundry01db:
+        condition: service_healthy
+    image: ${FOUNDRY01SPIRIT_IMAGE_NAME_ENV:-foundry01spirit}:${FOUNDRY01SPIRIT_IMAGE_TAG_ENV:-local}
+    build:
+      context: ./foundry01spirit
+      args:
+        FOUNDRY01SPIRIT_BASE_IMAGE: ${FOUNDRY01SPIRIT_BASE_IMAGE_ENV:-eclipse-temurin:21-jre}
+    container_name: foundry01spirit
+    restart: unless-stopped
+    mem_limit: ${FOUNDRY01SPIRIT_MEM_LIMIT_ENV:-768m}
+    cpus: ${FOUNDRY01SPIRIT_CPUS_ENV:-1.0}
+    command: "java -jar ${FOUNDRY01SPIRIT_APP_JAR_ENV:-/app/quarkus-run.jar}"
+    environment:
+      TZ: ${TZ_ENV}
+      SERVER_NAME: ${FOUNDRY01SPIRIT_SERVER_NAME_ENV}
+      QUARKUS_HTTP_HOST: ${FOUNDRY01SPIRIT_QUARKUS_HTTP_HOST_ENV:-0.0.0.0}
+      QUARKUS_HTTP_PORT: ${FOUNDRY01SPIRIT_QUARKUS_HTTP_PORT_ENV:-8080}
+      QUARKUS_LOG_FILE_ENABLE: ${FOUNDRY01SPIRIT_QUARKUS_LOG_FILE_ENABLE_ENV:-true}
+      QUARKUS_LOG_FILE_PATH: ${FOUNDRY01SPIRIT_QUARKUS_LOG_FILE_PATH_ENV:-/var/log/foundry01spirit/foundry01spirit.log}
+      QUARKUS_LOG_FILE_ROTATION_MAX_FILE_SIZE: ${FOUNDRY01SPIRIT_QUARKUS_LOG_FILE_ROTATION_MAX_FILE_SIZE_ENV:-10M}
+      QUARKUS_LOG_FILE_ROTATION_MAX_BACKUP_INDEX: ${FOUNDRY01SPIRIT_QUARKUS_LOG_FILE_ROTATION_MAX_BACKUP_INDEX_ENV:-5}
+      QUARKUS_LOG_CONSOLE_ENABLE: ${FOUNDRY01SPIRIT_QUARKUS_LOG_CONSOLE_ENABLE_ENV:-false}
+      QUARKUS_CONFIG_LOCATIONS: ${FOUNDRY01SPIRIT_QUARKUS_CONFIG_LOCATIONS_ENV:-}
+      QUARKUS_DATASOURCE_JDBC_URL: ${FOUNDRY01SPIRIT_DATASOURCE_JDBC_URL_ENV}
+      QUARKUS_DATASOURCE_USERNAME: ${FOUNDRY01SPIRIT_DATASOURCE_USERNAME_ENV}
+      QUARKUS_DATASOURCE_PASSWORD: ${FOUNDRY01SPIRIT_DATASOURCE_PASSWORD_ENV}
+    ports:
+      - ${FOUNDRY01SPIRIT_BIND_ADDRESS_ENV:-127.0.0.1}:${FOUNDRY01SPIRIT_PUBLISHED_PORT_ENV:-8081}:${FOUNDRY01SPIRIT_QUARKUS_HTTP_PORT_ENV:-8080}
+    volumes:
+      - type: bind
+        source: ./etc/foundry01spirit/log
+        target: /var/log/foundry01spirit
+        bind:
+          create_host_path: false
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - foundryvtt-net
+
   foundryrestapirelay:
     depends_on:
       foundry01db:
