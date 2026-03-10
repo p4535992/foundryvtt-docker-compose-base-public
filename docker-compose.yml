@@ -162,9 +162,6 @@
       - foundryvtt-net
 
   foundry01spirit:
-    depends_on:
-      foundry01db:
-        condition: service_healthy
     image: ${FOUNDRY01SPIRIT_IMAGE_NAME_ENV:-foundry01spirit}:${FOUNDRY01SPIRIT_IMAGE_TAG_ENV:-local}
     build:
       context: ./foundry01spirit
@@ -199,15 +196,19 @@
           create_host_path: false
     security_opt:
       - no-new-privileges:true
-    networks:
-      - foundryvtt-net
-
-  foundryrestapirelay:
     depends_on:
       foundry01db:
         condition: service_healthy
-    image: threehats/foundryvtt-rest-api-relay:latest
-    container_name: foundryrestapirelay
+    networks:
+      - foundryvtt-net
+
+  foundry01restapirelay:
+    #image: threehats/foundryvtt-rest-api-relay:latest
+    build:
+      context: ./foundry01restapirelay
+      args:
+        POSTGRES_TAG: ${FOUNDRY01RESTAPIRELAY_TAG_ENV}
+    container_name: foundry01restapirelay
     restart: unless-stopped
     mem_limit: 384m
     cpus: 0.5
@@ -224,19 +225,19 @@
       - "3010:3010"
     volumes:
       - type: bind
-        source: ./etc/foundryrestapirelay
+        source: ./etc/foundry01restapirelay/data
         target: /app/data
         bind:
           create_host_path: false
     security_opt:
       - no-new-privileges:true
+    depends_on:
+      foundry01db:
+        condition: service_healthy
     networks:
       - foundryvtt-net
 
   foundrybackup:
-    depends_on:
-      foundry01db:
-        condition: service_healthy
     build:
       context: ./foundrybackup
     container_name: foundrybackup
@@ -271,6 +272,9 @@
           create_host_path: false
     security_opt:
       - no-new-privileges:true
+    depends_on:
+      foundry01db:
+        condition: service_healthy
     networks:
       - foundryvtt-net
 

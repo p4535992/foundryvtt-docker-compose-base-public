@@ -6,7 +6,7 @@ This repository provides a root `docker-compose.yml` for:
 - SWAG (reverse proxy + TLS)
 - Foundry VTT (`foundry01`)
 - PostgreSQL for relay/spirit data (`foundry01db`)
-- Foundry REST API Relay (`foundryrestapirelay`)
+- Foundry REST API Relay (`foundry01restapirelay`)
 - A generic cron-based backup service (`foundrybackup`)
 
 The backup service is now multi-instance aware: it can back up `foundry01`, `foundry02`, `foundry03`, and any other instance that follows the same folder naming pattern.
@@ -37,10 +37,11 @@ The root compose file defines one bridge network (`foundryvtt-net`) and these se
 - Persists DB files in `./etc/foundry01db/data`.
 - Persists DB logs in `./etc/foundry01db/log`.
 
-5. `foundryrestapirelay`
+5. `foundry01restapirelay`
 - REST API relay container.
 - Depends on `foundry01db` healthcheck.
-- Stores relay data in `./etc/foundryrestapirelay:/app/data`.
+- Built from `./foundry01restapirelay`.
+- Stores relay data in `./etc/foundry01restapirelay/data:/app/data`.
 
 6. `foundrybackup`
 - Backup container built from `./foundrybackup`.
@@ -57,7 +58,7 @@ Use this as the authoritative path map for the root stack:
 - `foundry01`: host `./etc/foundry01/container_cache` -> container `/container_cache`
 - `foundry01db`: host `./etc/foundry01db/data` -> container `/var/lib/postgresql/data`
 - `foundry01db`: host `./etc/foundry01db/log` -> container `/var/log/postgresql`
-- `foundryrestapirelay`: host `./etc/foundryrestapirelay` -> container `/app/data`
+- `foundry01restapirelay`: host `./etc/foundry01restapirelay/data` -> container `/app/data`
 - `foundrybackup`: host `./etc` -> container `/opt/foundry` (read-only)
 - `foundrybackup`: host `./backups/foundrybackup` -> container `/opt/backup`
 
@@ -142,6 +143,9 @@ The `.env` file controls container configuration. Use `.env.sample` as template.
 | `FOUNDRY01DB_POSTGRES_SPIRIT_DB_NAME_ENV` | Spirit database name | Required (no default) |
 | `FOUNDRY01DB_POSTGRES_SPIRIT_DB_USER_ENV` | Spirit database user | Required (no default) |
 | `FOUNDRY01DB_POSTGRES_SPIRIT_DB_PASS_ENV` | Spirit database password | Required (no default) |
+| `FOUNDRY01RESTAPIRELAY_UID_ENV` | Linux UID used to own relay data on host | Empty string (script fallback to current user) |
+| `FOUNDRY01RESTAPIRELAY_GID_ENV` | Linux GID used to own relay data on host | Empty string (script fallback to current group) |
+| `FOUNDRY01RESTAPIRELAY_TAG_ENV` | Base PostgreSQL tag passed to relay Docker build | `latest` |
 | `FOUNDRYBACKUP_MAX_BACKUPS_ENV` | Max backup archives kept per instance | `84` |
 | `FOUNDRYBACKUP_CRON_SCHEDULE_ENV` | Backup cron schedule (5-field cron) | `"0 */12 * * *"` |
 | `FOUNDRYBACKUP_POSTGRES_DUMP_ENABLED_ENV` | Enable PostgreSQL dump during backup | `true` |
@@ -268,7 +272,7 @@ Baseline last reviewed: **March 6, 2026**.
 | `foundry01` | `felddy/foundryvtt` | https://github.com/felddy/foundryvtt-docker | MIT License | https://github.com/felddy/foundryvtt-docker/blob/main/LICENSE |
 | `foundry01db` | local build (`foundry01db/Dockerfile`) from `postgres:${FOUNDRY01DB_POSTGRES_TAG_ENV}` | https://www.postgresql.org/ | PostgreSQL License | https://www.postgresql.org/about/licence/ |
 | `foundry01spirit` | local build (`foundry01spirit/Dockerfile`) from `${FOUNDRY01SPIRIT_BASE_IMAGE_ENV}` (default `eclipse-temurin:21-jre`) | https://github.com/adoptium/containers | GNU General Public License v2 with Classpath Exception (OpenJDK binaries) | https://openjdk.org/legal/gplv2+ce.html |
-| `foundryrestapirelay` | `threehats/foundryvtt-rest-api-relay:latest` | https://github.com/ThreeHats/foundryvtt-rest-api-relay | MIT License | https://github.com/ThreeHats/foundryvtt-rest-api-relay/blob/main/LICENSE |
+| `foundry01restapirelay` | local build (`foundry01restapirelay/Dockerfile`) | https://github.com/ThreeHats/foundryvtt-rest-api-relay | MIT License | [foundry01restapirelay/LICENSE](foundry01restapirelay/LICENSE) |
 | `foundrybackup` | local build (`foundrybackup/Dockerfile`) from `alpine:latest` | https://www.alpinelinux.org/ | Multiple open-source licenses (distribution-level) | https://www.alpinelinux.org/licenses/ |
 
 ### External Proprietary Platform Notice
